@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Upload a 3D model to GitHub, create an AR viewer link, and print a QR code."
+    />
+    <title>GitHub AR QR Studio</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script
+      type="module"
+      src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.3.1/model-viewer.min.js"
+    ></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Public AR model launcher</p>
+        <h1>GitHub AR QR Studio</h1>
+      </div>
+      <div class="badges" aria-label="Supported workflow">
+        <span>GLB / GLTF</span>
+        <span>Public GitHub repo</span>
+        <span>Scan-to-AR</span>
+      </div>
+    </header>
+
+    <main class="app-grid" id="appGrid">
+      <div class="workflow" id="workflowPanel">
+        <form class="panel" id="uploadForm">
+          <div class="panel-heading">
+            <h2>Upload to GitHub</h2>
+            <p>
+              Commit a model into a public repository, then turn the raw GitHub
+              file into a mobile AR launch link.
+            </p>
+          </div>
+
+          <div class="fields">
+            <label>
+              <span>GitHub token</span>
+              <input
+                id="token"
+                type="password"
+                autocomplete="off"
+                placeholder="Fine-grained token with Contents write"
+              />
+            </label>
+            <label>
+              <span>Model title</span>
+              <input id="title" value="Shared AR model" placeholder="Gallery sculpture" />
+            </label>
+            <label>
+              <span>Owner</span>
+              <input id="owner" placeholder="octocat" />
+            </label>
+            <label>
+              <span>Repository</span>
+              <input id="repo" placeholder="ar-models" />
+            </label>
+            <label>
+              <span>Branch</span>
+              <input id="branch" value="main" placeholder="main" />
+            </label>
+            <label>
+              <span>Folder</span>
+              <input id="folder" value="models" placeholder="models" />
+            </label>
+          </div>
+
+          <label class="dropzone" for="modelFile">
+            <input
+              id="modelFile"
+              type="file"
+              accept=".glb,.gltf,model/gltf-binary,model/gltf+json"
+            />
+            <span class="plus">+</span>
+            <strong id="fileName">Choose a 3D model</strong>
+            <small>
+              Use an optimized `.glb` or `.gltf`. The repository must be public
+              for other people to load the AR model from the QR code.
+            </small>
+          </label>
+
+          <dl class="file-meta" id="fileMeta" hidden>
+            <div>
+              <dt>Size</dt>
+              <dd id="fileSize">-</dd>
+            </div>
+            <div>
+              <dt>GitHub path</dt>
+              <dd id="filePath">-</dd>
+            </div>
+            <div>
+              <dt>AR readiness</dt>
+              <dd id="fileReady">-</dd>
+            </div>
+          </dl>
+
+          <div class="actions">
+            <button class="primary" id="uploadButton" type="submit">
+              Upload and make QR
+            </button>
+            <a class="secondary" id="githubFileLink" target="_blank" rel="noreferrer" hidden>
+              Open GitHub file
+            </a>
+          </div>
+        </form>
+
+        <section class="panel">
+          <div class="panel-heading">
+            <h2>Use an existing model URL</h2>
+            <p>
+              Paste a public `raw.githubusercontent.com` model URL if the file
+              is already hosted in GitHub.
+            </p>
+          </div>
+          <div class="manual-row">
+            <input
+              id="manualUrl"
+              placeholder="https://raw.githubusercontent.com/owner/repo/main/models/model.glb"
+            />
+            <button class="dark" id="manualButton" type="button">Build viewer link</button>
+          </div>
+        </section>
+
+        <output class="status" id="statusMessage" hidden></output>
+      </div>
+
+      <aside class="viewer-column" id="viewerColumn">
+        <section class="panel">
+          <div class="viewer-heading">
+            <div>
+              <h2>AR viewer</h2>
+              <p>Scan the QR code on a phone, then tap the AR control.</p>
+            </div>
+            <div class="viewer-actions" id="viewerActions" hidden>
+              <button class="secondary" id="copyButton" type="button">Copy link</button>
+              <button class="secondary" id="printButton" type="button">Print QR</button>
+            </div>
+          </div>
+
+          <div class="model-stage" id="modelStage">
+            <div class="empty-state" id="emptyState">
+              Upload a model or paste a raw GitHub model URL to preview it here.
+            </div>
+          </div>
+
+          <div class="print-target qr-block" id="qrBlock" hidden>
+            <div class="qr-frame">
+              <img id="qrImage" alt="QR code for AR viewer" />
+            </div>
+            <div class="share-link-block">
+              <span>Viewer link</span>
+              <a id="shareLink" target="_blank" rel="noreferrer"></a>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel dark-panel">
+          <h2>Token and repo checklist</h2>
+          <ul>
+            <li>Use a fine-grained GitHub token with Contents write access.</li>
+            <li>Pick a public repository so the QR viewer can load the model.</li>
+            <li>Keep files under 95 MB for this browser upload flow.</li>
+            <li>Prefer GLB for one-file textures and reliable mobile AR.</li>
+          </ul>
+        </section>
+      </aside>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
