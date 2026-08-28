@@ -3,9 +3,9 @@ const githubApiVersion = "2026-03-10";
 
 const elements = {
   appGrid: document.querySelector("#appGrid"),
+  appKey: document.querySelector("#appKey"),
   branch: document.querySelector("#branch"),
   copyButton: document.querySelector("#copyButton"),
-  emptyState: document.querySelector("#emptyState"),
   fileMeta: document.querySelector("#fileMeta"),
   fileName: document.querySelector("#fileName"),
   filePath: document.querySelector("#filePath"),
@@ -22,6 +22,7 @@ const elements = {
   qrBlock: document.querySelector("#qrBlock"),
   qrImage: document.querySelector("#qrImage"),
   repo: document.querySelector("#repo"),
+  scale: document.querySelector("#scale"),
   shareLink: document.querySelector("#shareLink"),
   statusMessage: document.querySelector("#statusMessage"),
   title: document.querySelector("#title"),
@@ -85,6 +86,16 @@ function isModelUrl(url) {
   }
 }
 
+function has8thWallKey(value) {
+  return value.trim().length >= 4;
+}
+
+function cleanScale(value) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return "1";
+  return String(Math.min(Math.max(parsed, 0.05), 10));
+}
+
 function setStatus(message, type = "success") {
   elements.statusMessage.textContent = message;
   elements.statusMessage.className = `status ${type}`;
@@ -118,14 +129,16 @@ async function readGitHubError(response) {
   }
 }
 
-function viewerUrl(modelUrl, title) {
-  const url = new URL(window.location.href);
-  url.search = "";
-  url.hash = "";
+function viewerUrl({ modelUrl, title, appKey, scale }) {
+  const url = new URL("viewer.html", window.location.href);
   url.searchParams.set("model", modelUrl);
+  url.searchParams.set("appKey", appKey);
+  url.searchParams.set("scale", cleanScale(scale));
+
   if (title.trim()) {
     url.searchParams.set("title", title.trim());
   }
+
   return url.toString();
 }
 
@@ -171,7 +184,7 @@ async function uploadToGitHub({ token, owner, repo, branch, path, file }) {
     body: JSON.stringify({
       branch,
       content,
-      message: `Add AR model ${file.name}`,
+      message: `Add 8th Wall AR model ${file.name}`,
       sha,
     }),
   });
@@ -210,31 +223,24 @@ function updateFileMeta() {
   elements.fileReady.textContent = isSelectedFileReady() ? "Ready" : "Needs GLB/GLTF";
 }
 
-function renderViewer({ modelUrl, title, viewerFirst = false }) {
-  elements.modelStage.innerHTML = "";
+function renderLaunchCard({ modelUrl, title, appKey, scale, viewerFirst = false }) {
+  const shareUrl = viewerUrl({ modelUrl, title, appKey, scale });
 
-  const viewer = document.createElement("model-viewer");
-  viewer.className = "model-viewer";
-  viewer.setAttribute("alt", title);
-  viewer.setAttribute("ar", "");
-  viewer.setAttribute("ar-modes", "webxr scene-viewer quick-look");
-  viewer.setAttribute("auto-rotate", "");
-  viewer.setAttribute("camera-controls", "");
-  viewer.setAttribute("exposure", "1");
-  viewer.setAttribute("shadow-intensity", "0.8");
-  viewer.setAttribute("src", modelUrl);
-  viewer.setAttribute("touch-action", "pan-y");
+  elements.modelStage.innerHTML = `
+    <div class="launch-card">
+      <span>Ready for 8th Wall</span>
+      <h3></h3>
+      <p></p>
+      <a rel="noreferrer" target="_blank">Open 8th Wall viewer</a>
+    </div>
+  `;
 
-  const arButton = document.createElement("button");
-  arButton.className = "ar-button";
-  arButton.slot = "ar-button";
-  arButton.type = "button";
-  arButton.textContent = "View in AR";
-  viewer.append(arButton);
+  const card = elements.modelStage.querySelector(".launch-card");
+  card.querySelector("h3").textContent = title;
+  card.querySelector("p").textContent = modelUrl;
+  card.querySelector("a").href = shareUrl;
 
-  elements.modelStage.append(viewer);
-
-  currentShareUrl = viewerUrl(modelUrl, title);
+  currentShareUrl = shareUrl;
   elements.shareLink.href = currentShareUrl;
   elements.shareLink.textContent = currentShareUrl;
   elements.qrImage.src = qrCodeUrl(currentShareUrl);
@@ -244,6 +250,8 @@ function renderViewer({ modelUrl, title, viewerFirst = false }) {
 
   elements.manualUrl.value = modelUrl;
   elements.title.value = title;
+  elements.appKey.value = appKey;
+  elements.scale.value = cleanScale(scale);
   elements.appGrid.classList.toggle("viewer-first", viewerFirst);
 }
 
@@ -251,14 +259,21 @@ function buildManualViewer() {
   clearStatus();
   const modelUrl = elements.manualUrl.value.trim();
   const title = elements.title.value.trim() || "GitHub AR model";
+  const appKey = elements.appKey.value.trim();
+  const scale = cleanScale(elements.scale.value);
 
   if (!modelUrl || !isModelUrl(modelUrl)) {
     setStatus("Paste a public raw GitHub .glb or .gltf URL.", "error");
     return;
   }
 
-  renderViewer({ modelUrl, title });
-  setStatus("Viewer link and QR code are ready.");
+  if (!has8thWallKey(appKey)) {
+    setStatus("Enter an 8th Wall App Key before creating the QR code.", "error");
+    return;
+  }
+
+  renderLaunchCard({ modelUrl, title, appKey, scale });
+  setStatus("8th Wall viewer link and QR code are ready.");
 }
 
 async function handleUpload(event) {
@@ -271,7 +286,7 @@ async function handleUpload(event) {
   }
 
   if (!isSelectedFileReady()) {
-    setStatus("This viewer expects a .glb or .gltf file for reliable AR.", "error");
+    setStatus("8th Wall's A-Frame scene expects a .glb or self-contained .gltf.", "error");
     return;
   }
 
@@ -287,6 +302,13 @@ async function handleUpload(event) {
   const owner = elements.owner.value.trim();
   const repo = elements.repo.value.trim();
   const branch = elements.branch.value.trim();
+  const appKey = elements.appKey.value.trim();
+  const scale = cleanScale(elements.scale.value);
+
+  if (!has8thWallKey(appKey)) {
+    setStatus("Enter the 8th Wall App Key for the project that will run this viewer.", "error");
+    return;
+  }
 
   if (!token || !owner || !repo || !branch) {
     setStatus("Enter a GitHub token, owner, repository, and branch.", "error");
@@ -309,9 +331,11 @@ async function handleUpload(event) {
 
     elements.githubFileLink.href = result.htmlUrl;
     elements.githubFileLink.hidden = false;
-    renderViewer({
+    renderLaunchCard({
       modelUrl: result.rawUrl,
       title: elements.title.value.trim() || selectedFile.name,
+      appKey,
+      scale,
     });
     setStatus(`Uploaded to GitHub at commit ${result.commitSha.slice(0, 7)}.`);
   } catch (error) {
@@ -326,9 +350,11 @@ function initializeFromUrl() {
   const params = new URLSearchParams(window.location.search);
   const model = params.get("model");
   const title = params.get("title") || "GitHub AR model";
+  const appKey = params.get("appKey") || "";
+  const scale = cleanScale(params.get("scale") || "1");
 
-  if (model) {
-    renderViewer({ modelUrl: model, title, viewerFirst: true });
+  if (model && appKey) {
+    renderLaunchCard({ modelUrl: model, title, appKey, scale, viewerFirst: true });
   }
 }
 

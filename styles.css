@@ -371,34 +371,60 @@ button,
   text-align: center;
 }
 
-.model-viewer {
+.launch-card {
+  align-items: flex-start;
   aspect-ratio: 4 / 3;
   background:
     radial-gradient(circle at 26% 18%, rgba(42, 119, 105, 0.18), transparent 28%),
     linear-gradient(145deg, #f7faf9 0%, #e7eeea 48%, #eaf1f5 100%);
-  display: block;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  justify-content: center;
   min-height: 280px;
+  padding: clamp(22px, 5vw, 44px);
   width: 100%;
 }
 
-.ar-button {
-  background: var(--accent);
-  border: 0;
-  border-radius: 6px;
-  bottom: 18px;
-  box-shadow: 0 10px 24px rgba(22, 34, 31, 0.2);
-  color: #fff;
-  cursor: pointer;
-  font-size: 14px;
+.launch-card span {
+  color: var(--blue);
+  font-size: 12px;
   font-weight: 700;
-  left: 50%;
-  min-height: 44px;
-  padding: 0 18px;
-  position: absolute;
-  transform: translateX(-50%);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
 }
 
-.ar-button:hover {
+.launch-card h3 {
+  font-size: clamp(28px, 5vw, 44px);
+  letter-spacing: 0;
+  line-height: 1.05;
+  margin: 0;
+}
+
+.launch-card p {
+  color: #40514c;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.launch-card a {
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: #fff;
+  display: inline-flex;
+  font-size: 14px;
+  font-weight: 700;
+  justify-content: center;
+  min-height: 42px;
+  padding: 12px 18px;
+  text-decoration: none;
+}
+
+.launch-card a:hover {
   background: var(--accent-dark);
 }
 

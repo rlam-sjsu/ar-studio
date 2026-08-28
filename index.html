@@ -5,25 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="Upload a 3D model to GitHub, create an AR viewer link, and print a QR code."
+      content="Upload a 3D model to GitHub, create an 8th Wall AR viewer link, and print a QR code."
     />
-    <title>GitHub AR QR Studio</title>
+    <title>GitHub 8th Wall AR Studio</title>
     <link rel="stylesheet" href="./styles.css" />
-    <script
-      type="module"
-      src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.3.1/model-viewer.min.js"
-    ></script>
   </head>
   <body>
     <header class="topbar">
       <div>
-        <p class="eyebrow">Public AR model launcher</p>
-        <h1>GitHub AR QR Studio</h1>
+        <p class="eyebrow">8th Wall powered launcher</p>
+        <h1>GitHub 8th Wall AR Studio</h1>
       </div>
       <div class="badges" aria-label="Supported workflow">
-        <span>GLB / GLTF</span>
-        <span>Public GitHub repo</span>
-        <span>Scan-to-AR</span>
+        <span>8th Wall Engine</span>
+        <span>GitHub-hosted GLB</span>
+        <span>QR launch page</span>
       </div>
     </header>
 
@@ -33,8 +29,8 @@
           <div class="panel-heading">
             <h2>Upload to GitHub</h2>
             <p>
-              Commit a model into a public repository, then turn the raw GitHub
-              file into a mobile AR launch link.
+              Commit a model into a public repository, then generate a QR code
+              that opens a dedicated 8th Wall AR scene.
             </p>
           </div>
 
@@ -49,8 +45,20 @@
               />
             </label>
             <label>
+              <span>8th Wall App Key</span>
+              <input
+                id="appKey"
+                autocomplete="off"
+                placeholder="App Key from the 8th Wall Console"
+              />
+            </label>
+            <label>
               <span>Model title</span>
               <input id="title" value="Shared AR model" placeholder="Gallery sculpture" />
+            </label>
+            <label>
+              <span>Model scale</span>
+              <input id="scale" inputmode="decimal" value="1" placeholder="1" />
             </label>
             <label>
               <span>Owner</span>
@@ -79,8 +87,8 @@
             <span class="plus">+</span>
             <strong id="fileName">Choose a 3D model</strong>
             <small>
-              Use an optimized `.glb` or `.gltf`. The repository must be public
-              for other people to load the AR model from the QR code.
+              Use an optimized `.glb` or a self-contained `.gltf`. Public
+              GitHub hosting lets the 8th Wall scene load it after a QR scan.
             </small>
           </label>
 
@@ -94,7 +102,7 @@
               <dd id="filePath">-</dd>
             </div>
             <div>
-              <dt>AR readiness</dt>
+              <dt>8th Wall asset</dt>
               <dd id="fileReady">-</dd>
             </div>
           </dl>
@@ -113,8 +121,8 @@
           <div class="panel-heading">
             <h2>Use an existing model URL</h2>
             <p>
-              Paste a public `raw.githubusercontent.com` model URL if the file
-              is already hosted in GitHub.
+              Paste a public raw GitHub model URL and pair it with your 8th Wall
+              App Key.
             </p>
           </div>
           <div class="manual-row">
@@ -122,7 +130,9 @@
               id="manualUrl"
               placeholder="https://raw.githubusercontent.com/owner/repo/main/models/model.glb"
             />
-            <button class="dark" id="manualButton" type="button">Build viewer link</button>
+            <button class="dark" id="manualButton" type="button">
+              Build 8th Wall link
+            </button>
           </div>
         </section>
 
@@ -133,8 +143,11 @@
         <section class="panel">
           <div class="viewer-heading">
             <div>
-              <h2>AR viewer</h2>
-              <p>Scan the QR code on a phone, then tap the AR control.</p>
+              <h2>8th Wall launch</h2>
+              <p>
+                The QR code opens an 8th Wall A-Frame scene with the hosted
+                model loaded from GitHub.
+              </p>
             </div>
             <div class="viewer-actions" id="viewerActions" hidden>
               <button class="secondary" id="copyButton" type="button">Copy link</button>
@@ -144,28 +157,29 @@
 
           <div class="model-stage" id="modelStage">
             <div class="empty-state" id="emptyState">
-              Upload a model or paste a raw GitHub model URL to preview it here.
+              Upload a model or paste a raw GitHub model URL to create an 8th
+              Wall launch page.
             </div>
           </div>
 
           <div class="print-target qr-block" id="qrBlock" hidden>
             <div class="qr-frame">
-              <img id="qrImage" alt="QR code for AR viewer" />
+              <img id="qrImage" alt="QR code for 8th Wall AR viewer" />
             </div>
             <div class="share-link-block">
-              <span>Viewer link</span>
+              <span>8th Wall viewer link</span>
               <a id="shareLink" target="_blank" rel="noreferrer"></a>
             </div>
           </div>
         </section>
 
         <section class="panel dark-panel">
-          <h2>Token and repo checklist</h2>
+          <h2>8th Wall checklist</h2>
           <ul>
-            <li>Use a fine-grained GitHub token with Contents write access.</li>
-            <li>Pick a public repository so the QR viewer can load the model.</li>
-            <li>Keep files under 95 MB for this browser upload flow.</li>
-            <li>Prefer GLB for one-file textures and reliable mobile AR.</li>
+            <li>Use your 8th Wall App Key from the project console.</li>
+            <li>Add the GitHub Pages domain to the 8th Wall project settings.</li>
+            <li>Keep the model repository public so QR visitors can load it.</li>
+            <li>Prefer GLB for one-file assets and fewer mobile load failures.</li>
           </ul>
         </section>
       </aside>
